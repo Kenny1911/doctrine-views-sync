@@ -27,34 +27,34 @@ final class TopologicalSortViewsProviderTest extends TestCase
      * @throws ElementNotFoundException
      */
     #[TestWith(
-        data: [
+        [
             'views' => [],
             'expectedViewsNames' => [],
         ],
-        name: 'empty',
+        'empty',
     )]
     #[TestWith(
-        data: [
+        [
             'views' => [
                 new DoctrineView('foo', 'SELECT 1'),
                 new DoctrineView('bar', 'SELECT 1'),
             ],
             'expectedViewsNames' => ['foo', 'bar'],
         ],
-        name: 'simple',
+        'simple',
     )]
     #[TestWith(
-        data: [
+        [
             'views' => [
                 new View('foo', 'SELECT 1', ['bar']),
                 new DoctrineView('bar', 'SELECT 1'),
             ],
             'expectedViewsNames' => ['bar', 'foo'],
         ],
-        name: 'depends',
+        'depends',
     )]
     #[TestWith(
-        data: [
+        [
             'views' => [
                 new View('foo', 'SELECT 1', ['bar', 'qux']),
                 new View('bar', 'SELECT 1'),
@@ -63,7 +63,7 @@ final class TopologicalSortViewsProviderTest extends TestCase
             ],
             'expectedViewsNames' => ['bar', 'qux', 'foo', 'baz'],
         ],
-        name: 'complex',
+        'complex',
     )]
     public function test(array $views, array $expectedViewsNames): void
     {

@@ -43,13 +43,14 @@ final class ViewsSyncFactory
 
     public function create(?string $connectionName = null, OutputInterface $output = new NullOutput()): ViewsSync
     {
-        $connection = $this->connectionRegistry->getConnection($connectionName);
+        $connectionName ??= $this->connectionRegistry->getDefaultConnectionName();
 
         if (isset($this->viewsSync[$connectionName])) {
             return $this->viewsSync[$connectionName];
         }
 
-        $connectionName ??= $this->connectionRegistry->getDefaultConnectionName();
+        $connection = $this->connectionRegistry->getConnection($connectionName);
+
 
         if (false === $connection instanceof Connection) {
             throw new \LogicException(\sprintf('Invalid connection instance. Expected %s, got %s.', Connection::class, get_debug_type($connection)));
