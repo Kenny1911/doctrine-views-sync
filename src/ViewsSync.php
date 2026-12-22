@@ -6,6 +6,7 @@ namespace Kenny1911\DoctrineViewsSync;
 
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Exception;
+use Doctrine\DBAL\Platforms\AbstractPlatform;
 use Doctrine\DBAL\Schema\AbstractSchemaManager;
 use Kenny1911\DoctrineViewsSync\Metadata\MetadataStorage;
 use Kenny1911\DoctrineViewsSync\ViewsProvider\MetadataStorageViewsProvider;
@@ -20,6 +21,7 @@ use Symfony\Component\Console\Output\OutputInterface;
  */
 final class ViewsSync
 {
+    /** @var AbstractSchemaManager<AbstractPlatform> */
     private readonly AbstractSchemaManager $schemaManager;
 
     private readonly ViewsProvider $viewsProvider;

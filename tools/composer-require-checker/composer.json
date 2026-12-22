@@ -1,5 +1,5 @@
 {
     "require": {
-        "maglnet/composer-require-checker": "^4.16"
+        "maglnet/composer-require-checker": "^4.25"
     }
 }

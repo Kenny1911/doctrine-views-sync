@@ -92,11 +92,11 @@ final class ViewsSyncTest extends TestCase
         self::assertCount(1, $this->getViews());
         self::assertSame('users_enabled', $this->getViewName($this->getViews()[0]));
         self::assertSame(
-            expected: [
+            [
                 ['id' => '019635ee-5a98-7cad-b6bf-1d5c16d9fc84', 'username' => 'foo'],
                 ['id' => '019635ef-4255-7c68-ae23-e6db1ebbd451', 'username' => 'baz'],
             ],
-            actual: $result,
+            $result,
         );
 
         // Check Drop view
@@ -128,11 +128,11 @@ final class ViewsSyncTest extends TestCase
         self::assertCount(1, $this->getViews());
         self::assertSame('users_enabled', $this->getViewName($this->getViews()[0]));
         self::assertSame(
-            expected: [
+            [
                 ['username' => 'foo'],
                 ['username' => 'baz'],
             ],
-            actual: $result2,
+            $result2,
         );
     }
 
