@@ -28,8 +28,8 @@
     "scripts": {
         "psalm": "./tools/psalm/vendor/bin/psalm",
         "phpunit": "phpunit",
-        "cs-fix": "PHP_CS_FIXER_IGNORE_ENV=1 ./tools/php-cs-fixer/vendor/bin/php-cs-fixer fix",
-        "cs-check": "PHP_CS_FIXER_IGNORE_ENV=1 ./tools/php-cs-fixer/vendor/bin/php-cs-fixer check",
+        "cs-fix": "./tools/php-cs-fixer/vendor/bin/php-cs-fixer fix --allow-unsupported-php-version=yes",
+        "cs-check": "./tools/php-cs-fixer/vendor/bin/php-cs-fixer check --allow-unsupported-php-version=yes",
         "composer-require-checker": "./tools/composer-require-checker/vendor/bin/composer-require-checker check",
         "composer-unused": "./tools/composer-unused/vendor/bin/composer-unused",
         "checks": [
