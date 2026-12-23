@@ -120,7 +120,7 @@ services:
 
 ```bash
 # Postgres
-DATABASE_URL='pdo-pgsql://postgres:123@localhost:5432/views-sync' ./vendor/bin/phpunit
+DATABASE_URL='pdo-pgsql://postgres:123@localhost:5432/views-sync' composer test
 ```
 
 ## Лицензия

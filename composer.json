@@ -23,18 +23,18 @@
         "symfony/console": "^5.4 || ^6.0 || ^7.0"
     },
     "require-dev": {
-        "phpunit/phpunit": "^12.0"
+        "testo/testo": "^0.10.63"
     },
     "scripts": {
         "psalm": "./tools/psalm/vendor/bin/psalm",
-        "phpunit": "phpunit",
+        "test": "testo",
         "cs-fix": "./tools/php-cs-fixer/vendor/bin/php-cs-fixer fix --allow-unsupported-php-version=yes",
         "cs-check": "./tools/php-cs-fixer/vendor/bin/php-cs-fixer check --allow-unsupported-php-version=yes",
         "composer-require-checker": "./tools/composer-require-checker/vendor/bin/composer-require-checker check",
         "composer-unused": "./tools/composer-unused/vendor/bin/composer-unused",
         "checks": [
             "@cs-check",
-            "@phpunit",
+            "@test",
             "@psalm --no-cache",
             "@composer-require-checker",
             "@composer-unused"
