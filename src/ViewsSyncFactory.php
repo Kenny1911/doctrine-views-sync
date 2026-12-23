@@ -18,9 +18,6 @@ use Symfony\Component\Console\Output\OutputInterface;
  */
 final class ViewsSyncFactory
 {
-    /** @var array<string, ViewsSync> */
-    private array $viewsSync = [];
-
     public function __construct(
         private readonly ConnectionRegistry $connectionRegistry,
         private readonly ContainerInterface $viewsProviderLocator,
@@ -44,13 +41,7 @@ final class ViewsSyncFactory
     public function create(?string $connectionName = null, OutputInterface $output = new NullOutput()): ViewsSync
     {
         $connectionName ??= $this->connectionRegistry->getDefaultConnectionName();
-
-        if (isset($this->viewsSync[$connectionName])) {
-            return $this->viewsSync[$connectionName];
-        }
-
         $connection = $this->connectionRegistry->getConnection($connectionName);
-
 
         if (false === $connection instanceof Connection) {
             throw new \LogicException(\sprintf('Invalid connection instance. Expected %s, got %s.', Connection::class, get_debug_type($connection)));
@@ -70,7 +61,7 @@ final class ViewsSyncFactory
             throw new \LogicException(\sprintf('Invalid metadata storage. Expected %s, got %s.', MetadataStorage::class, get_debug_type($viewsProvider)));
         }
 
-        return $this->viewsSync[$connectionName] = new ViewsSync(
+        return new ViewsSync(
             connection: $connection,
             viewsProvider: $viewsProvider,
             metadataStorage: $metadataStorage,
