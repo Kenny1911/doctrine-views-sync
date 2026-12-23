@@ -1,11 +1,44 @@
+x-postgres-common: &postgres-common
+  environment:
+    POSTGRES_USER: postgres
+    POSTGRES_PASSWORD: 123
+    POSTGRES_DB: views-sync
+  healthcheck:
+    test: ["CMD-SHELL", "pg_isready -U postgres -d views-sync"]
+    interval: 2s
+    timeout: 3s
+    retries: 30
+    start_period: 3s
+  tmpfs:
+    - /var/lib/postgresql
+
 services:
-  postgres:
-    image: postgres:${POSTGRES_VERSION:-17.5-bookworm}
-    environment:
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: 123
-      POSTGRES_DB: views-sync
+  postgres15:
+    <<: *postgres-common
+    image: postgres:15
     ports:
-      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
-    tmpfs:
-      - /var/lib/postgresql/data
+      - "127.0.0.1:${POSTGRES_15_PORT:-54315}:5432"
+
+  postgres16:
+    <<: *postgres-common
+    image: postgres:16
+    ports:
+      - "127.0.0.1:${POSTGRES_16_PORT:-54316}:5432"
+
+  postgres17:
+    <<: *postgres-common
+    image: postgres:17
+    ports:
+      - "127.0.0.1:${POSTGRES_17_PORT:-54317}:5432"
+
+  postgres18:
+    <<: *postgres-common
+    image: postgres:18
+    ports:
+      - "127.0.0.1:${POSTGRES_18_PORT:-54318}:5432"
+
+  postgres19:
+    <<: *postgres-common
+    image: postgres:19
+    ports:
+      - "127.0.0.1:${POSTGRES_19_PORT:-54319}:5432"
