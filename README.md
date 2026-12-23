@@ -3,7 +3,7 @@
 \[ English | [Русский](./README-RU.md) \]
 
 **Doctrine Views Sync** is a lightweight utility for managing database views in Doctrine-based projects. It allows you
-to **synchronize** or **drop** all views via console commands.
+to **synchronize**, **drop**, **list**, and **inspect** views via console commands.
 
 ## Installation
 
@@ -15,7 +15,39 @@ composer require kenny1911/doctrine-views-sync
 
 ## Usage
 
-Two console commands are available:
+The following console commands are available:
+
+### List all views
+
+```bash
+php bin/console doctrine:views:list
+```
+
+Displays a formatted list of all views. Use `--plain` to output only view names, one per line:
+
+```bash
+php bin/console doctrine:views:list --plain
+```
+
+### Show view information
+
+```bash
+php bin/console doctrine:views:info <view>
+```
+
+Displays SQL and dependencies of the specified view. Additional options:
+
+- `--sql` — output only SQL (use with `--plain` for unformatted SQL)
+- `--dependencies` — output only the list of dependencies (use with `--plain` for an unformatted list)
+- `--plain` — output without formatting; only valid together with `--sql` or `--dependencies`
+
+### Show views dependency tree
+
+```bash
+php bin/console doctrine:views:tree
+```
+
+Displays the dependency tree of all views.
 
 ### Drop all views
 
@@ -73,6 +105,21 @@ services:
     autoconfigure: true
 
   Kenny1911\DoctrineViewsSync\Console\ViewsSyncCommand:
+    arguments:
+      - '@doctrine.views_sync.factory'
+    autoconfigure: true
+
+  Kenny1911\DoctrineViewsSync\Console\ViewsListCommand:
+    arguments:
+      - '@doctrine.views_sync.factory'
+    autoconfigure: true
+
+  Kenny1911\DoctrineViewsSync\Console\ViewsInfoCommand:
+    arguments:
+      - '@doctrine.views_sync.factory'
+    autoconfigure: true
+
+  Kenny1911\DoctrineViewsSync\Console\ViewsTreeCommand:
     arguments:
       - '@doctrine.views_sync.factory'
     autoconfigure: true
