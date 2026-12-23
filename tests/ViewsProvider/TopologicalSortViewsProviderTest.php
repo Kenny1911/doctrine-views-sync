@@ -10,14 +10,17 @@ use Kenny1911\DoctrineViewsSync\ViewsProvider\CallableViewsProvider;
 use Kenny1911\DoctrineViewsSync\ViewsProvider\TopologicalSortViewsProvider;
 use MJS\TopSort\CircularDependencyException;
 use MJS\TopSort\ElementNotFoundException;
-use PHPUnit\Framework\Attributes\TestWith;
-use PHPUnit\Framework\TestCase;
+use Testo\Assert;
+use Testo\Data\DataSet;
+use Testo\Expect;
+use Testo\Test;
 
 /**
  * @internal
  * @psalm-internal Kenny1911\DoctrineViewsSync\Tests\ViewsProvider
  */
-final class TopologicalSortViewsProviderTest extends TestCase
+#[Test]
+final class TopologicalSortViewsProviderTest
 {
     /**
      * @param list<View> $views
@@ -26,14 +29,14 @@ final class TopologicalSortViewsProviderTest extends TestCase
      * @throws CircularDependencyException
      * @throws ElementNotFoundException
      */
-    #[TestWith(
+    #[DataSet(
         [
             'views' => [],
             'expectedViewsNames' => [],
         ],
         'empty',
     )]
-    #[TestWith(
+    #[DataSet(
         [
             'views' => [
                 new DoctrineView('foo', 'SELECT 1'),
@@ -43,7 +46,7 @@ final class TopologicalSortViewsProviderTest extends TestCase
         ],
         'simple',
     )]
-    #[TestWith(
+    #[DataSet(
         [
             'views' => [
                 new View('foo', 'SELECT 1', ['bar']),
@@ -53,7 +56,7 @@ final class TopologicalSortViewsProviderTest extends TestCase
         ],
         'depends',
     )]
-    #[TestWith(
+    #[DataSet(
         [
             'views' => [
                 new View('foo', 'SELECT 1', ['bar', 'qux']),
@@ -65,7 +68,7 @@ final class TopologicalSortViewsProviderTest extends TestCase
         ],
         'complex',
     )]
-    public function test(array $views, array $expectedViewsNames): void
+    public function sortsViews(array $views, array $expectedViewsNames): void
     {
         $viewsProvider = new TopologicalSortViewsProvider(new CallableViewsProvider(static fn() => $views));
         $actualViewsNames = [];
@@ -74,15 +77,12 @@ final class TopologicalSortViewsProviderTest extends TestCase
             $actualViewsNames[] = $view->getName();
         }
 
-        self::assertSame($expectedViewsNames, $actualViewsNames);
+        Assert::same($actualViewsNames, $expectedViewsNames);
     }
 
-    /**
-     * @throws CircularDependencyException
-     */
-    public function testThrowElementNotFoundException(): void
+    public function throwsOnMissingDependency(): never
     {
-        self::expectException(ElementNotFoundException::class);
+        Expect::exception(ElementNotFoundException::class);
 
         $views = [
             new View('foo', 'SELECT 1', ['bar']),
@@ -90,14 +90,13 @@ final class TopologicalSortViewsProviderTest extends TestCase
 
         $viewsProvider = new TopologicalSortViewsProvider(new CallableViewsProvider(static fn() => $views));
         $viewsProvider->getViews();
+
+        Assert::fail('Expected exception was not thrown.');
     }
 
-    /**
-     * @throws ElementNotFoundException
-     */
-    public function testThrowCircularDependencyException(): void
+    public function throwsOnCircularDependency(): never
     {
-        self::expectException(CircularDependencyException::class);
+        Expect::exception(CircularDependencyException::class);
 
         $views = [
             new View('foo', 'SELECT 1', ['bar']),
@@ -106,5 +105,7 @@ final class TopologicalSortViewsProviderTest extends TestCase
 
         $viewsProvider = new TopologicalSortViewsProvider(new CallableViewsProvider(static fn() => $views));
         $viewsProvider->getViews();
+
+        Assert::fail('Expected exception was not thrown.');
     }
 }

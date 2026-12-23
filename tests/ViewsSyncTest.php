@@ -14,12 +14,18 @@ use Kenny1911\DoctrineViewsSync\ViewsProvider;
 use Kenny1911\DoctrineViewsSync\ViewsProvider\CallableViewsProvider;
 use Kenny1911\DoctrineViewsSync\ViewsProvider\DuplicateView;
 use Kenny1911\DoctrineViewsSync\ViewsSync;
-use PHPUnit\Framework\TestCase;
+use Testo\Assert;
+use Testo\Expect;
+use Testo\Lifecycle\AfterTest;
+use Testo\Lifecycle\BeforeTest;
+use Testo\Test;
 
 /**
  * @api
+ * @psalm-suppress MissingConstructor
  */
-final class ViewsSyncTest extends TestCase
+#[Test]
+final class ViewsSyncTest
 {
     private const USERS = [
         ['id' => '019635ee-5a98-7cad-b6bf-1d5c16d9fc84', 'username' => 'foo', 'password' => '123', 'enabled' => true],
@@ -35,8 +41,8 @@ final class ViewsSyncTest extends TestCase
     /**
      * @throws Exception
      */
-    #[\Override]
-    protected function setUp(): void
+    #[BeforeTest]
+    public function setUp(): void
     {
         $dbManager = DbManager::fromDsn($_ENV['DATABASE_URL']);
         $this->connection = $dbManager->connection;
@@ -64,8 +70,8 @@ final class ViewsSyncTest extends TestCase
         }
     }
 
-    #[\Override]
-    protected function tearDown(): void
+    #[AfterTest]
+    public function tearDown(): void
     {
         $this->connection->close();
     }
@@ -73,7 +79,7 @@ final class ViewsSyncTest extends TestCase
     /**
      * @throws Exception
      */
-    public function test(): void
+    public function syncsViews(): void
     {
         $sync = $this->createSync(
             viewsProvider: new CallableViewsProvider(static fn() => yield new View(
@@ -89,26 +95,26 @@ final class ViewsSyncTest extends TestCase
             ->executeQuery('SELECT * FROM users_enabled')
             ->fetchAllAssociative();
 
-        self::assertCount(1, $this->getViews());
-        self::assertSame('users_enabled', $this->getViewName($this->getViews()[0]));
-        self::assertSame(
+        Assert::count($this->getViews(), 1);
+        Assert::same($this->getViewName($this->getViews()[0]), 'users_enabled');
+        Assert::same(
+            $result,
             [
                 ['id' => '019635ee-5a98-7cad-b6bf-1d5c16d9fc84', 'username' => 'foo'],
                 ['id' => '019635ef-4255-7c68-ae23-e6db1ebbd451', 'username' => 'baz'],
             ],
-            $result,
         );
 
         // Check Drop view
         $sync->drop();
 
-        self::assertCount(0, $this->getViews());
+        Assert::count($this->getViews(), 0);
 
         // Check Create Again
         $sync->create();
 
-        self::assertCount(1, $this->getViews());
-        self::assertSame('users_enabled', $this->getViewName($this->getViews()[0]));
+        Assert::count($this->getViews(), 1);
+        Assert::same($this->getViewName($this->getViews()[0]), 'users_enabled');
 
         unset($sync, $result);
 
@@ -125,20 +131,20 @@ final class ViewsSyncTest extends TestCase
             ->executeQuery('SELECT * FROM users_enabled')
             ->fetchAllAssociative();
 
-        self::assertCount(1, $this->getViews());
-        self::assertSame('users_enabled', $this->getViewName($this->getViews()[0]));
-        self::assertSame(
+        Assert::count($this->getViews(), 1);
+        Assert::same($this->getViewName($this->getViews()[0]), 'users_enabled');
+        Assert::same(
+            $result2,
             [
                 ['username' => 'foo'],
                 ['username' => 'baz'],
             ],
-            $result2,
         );
     }
 
-    public function testCheckDuplicateViews(): void
+    public function throwsOnDuplicateViews(): never
     {
-        self::expectException(DuplicateView::class);
+        Expect::exception(DuplicateView::class);
 
         $sync = $this->createSync(
             viewsProvider: new CallableViewsProvider(static function () {
@@ -155,12 +161,14 @@ final class ViewsSyncTest extends TestCase
         );
 
         $sync->create();
+
+        Assert::fail('Expected exception was not thrown.');
     }
 
     /**
      * @throws Exception
      */
-    public function testDependViews(): void
+    public function createsDependentViews(): void
     {
         $sync = $this->createSync(
             viewsProvider: new CallableViewsProvider(static function () {
@@ -170,22 +178,22 @@ final class ViewsSyncTest extends TestCase
             }),
         );
 
-        self::assertSame([], $this->getViewsNames());
+        Assert::same($this->getViewsNames(), []);
 
         $sync->drop();
-        self::assertSame([], $this->getViewsNames());
+        Assert::same($this->getViewsNames(), []);
 
         $sync->create();
-        self::assertSame(['users_view', 'users_enabled_view'], $this->getViewsNames());
+        Assert::same($this->getViewsNames(), ['users_view', 'users_enabled_view']);
 
         $sync->drop();
-        self::assertSame([], $this->getViewsNames());
+        Assert::same($this->getViewsNames(), []);
 
         $sync->create();
-        self::assertSame(['users_view', 'users_enabled_view'], $this->getViewsNames());
+        Assert::same($this->getViewsNames(), ['users_view', 'users_enabled_view']);
 
         $sync->drop();
-        self::assertSame([], $this->getViewsNames());
+        Assert::same($this->getViewsNames(), []);
     }
 
     private function createSync(ViewsProvider $viewsProvider): ViewsSync

@@ -36,8 +36,4 @@
         <!-- Downgraded to info, because Hydrator working with not specified (mixed) values -->
         <MixedAssignment errorLevel="info"/>
     </issueHandlers>
-
-    <plugins>
-        <pluginClass class="Psalm\PhpUnitPlugin\Plugin"/>
-    </plugins>
 </psalm>
