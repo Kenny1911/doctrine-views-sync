@@ -21,7 +21,7 @@
         "doctrine/sql-formatter": "^1.1",
         "marcj/topsort": "^2.0",
         "psr/container": "^2.0",
-        "symfony/console": "^5.4 || ^6.0 || ^7.0"
+        "symfony/console": "^6.4 || ^7.4 || ^8.0"
     },
     "require-dev": {
         "testo/testo": "^0.10.63"
