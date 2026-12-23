@@ -37,8 +37,8 @@ jobs:
         with:
           composer-options: --optimize-autoloader --working-dir=./tools/psalm
       # Checks
-      - name: Lint
-        run: composer run checks
+      - name: Checks
+        run: bin/check-multiply-versions.sh
 
   test:
     runs-on: ubuntu-latest
