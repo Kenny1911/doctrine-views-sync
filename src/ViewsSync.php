@@ -10,6 +10,7 @@ use Doctrine\DBAL\Platforms\AbstractMySQLPlatform;
 use Doctrine\DBAL\Platforms\AbstractPlatform;
 use Doctrine\DBAL\Platforms\OraclePlatform;
 use Doctrine\DBAL\Schema\AbstractSchemaManager;
+use Doctrine\DBAL\Schema\View;
 use Kenny1911\DoctrineViewsSync\Metadata\MetadataStorage;
 use Kenny1911\DoctrineViewsSync\ViewsProvider\MetadataStorageViewsProvider;
 use Kenny1911\DoctrineViewsSync\ViewsProvider\ReverseViewsProvider;
@@ -49,6 +50,14 @@ final class ViewsSync
                 new MetadataStorageViewsProvider($this->metadataStorage),
             ),
         );
+    }
+
+    /**
+     * @return iterable<View>
+     */
+    public function getViews(): iterable
+    {
+        return $this->viewsProvider->getViews();
     }
 
     public function drop(): void

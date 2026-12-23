@@ -3,7 +3,8 @@
 \[ [English](./README.md) | Русский \]
 
 **Doctrine Views Sync** — это небольшая утилита для управления представлениями (views) базы данных в проектах на
-Doctrine. Позволяет синхронизировать или удалить все представления через консольные команды.
+Doctrine. Позволяет синхронизировать, удалить, вывести список и получить информацию о представлениях через консольные
+команды.
 
 ## Установка
 
@@ -15,7 +16,40 @@ composer require kenny1911/doctrine-views-sync
 
 ## Использование
 
-Доступны две консольные команды:
+Доступны следующие консольные команды:
+
+### Список всех представлений
+
+```bash
+php bin/console doctrine:views:list
+```
+
+Выводит отформатированный список всех представлений. Используйте `--plain`, чтобы вывести только имена представлений,
+по одному на строку:
+
+```bash
+php bin/console doctrine:views:list --plain
+```
+
+### Информация о представлении
+
+```bash
+php bin/console doctrine:views:info <view>
+```
+
+Выводит SQL и зависимости указанного представления. Дополнительные опции:
+
+- `--sql` — вывести только SQL (вместе с `--plain` — без форматирования)
+- `--dependencies` — вывести только список зависимостей (вместе с `--plain` — без форматирования)
+- `--plain` — вывести без форматирования; допустимо только вместе с `--sql` или `--dependencies`
+
+### Дерево зависимостей представлений
+
+```bash
+php bin/console doctrine:views:tree
+```
+
+Выводит дерево зависимостей всех представлений.
 
 ### Удаление всех представлений
 
@@ -73,6 +107,21 @@ services:
     autoconfigure: true
 
   Kenny1911\DoctrineViewsSync\Console\ViewsSyncCommand:
+    arguments:
+      - '@doctrine.views_sync.factory'
+    autoconfigure: true
+
+  Kenny1911\DoctrineViewsSync\Console\ViewsListCommand:
+    arguments:
+      - '@doctrine.views_sync.factory'
+    autoconfigure: true
+
+  Kenny1911\DoctrineViewsSync\Console\ViewsInfoCommand:
+    arguments:
+      - '@doctrine.views_sync.factory'
+    autoconfigure: true
+
+  Kenny1911\DoctrineViewsSync\Console\ViewsTreeCommand:
     arguments:
       - '@doctrine.views_sync.factory'
     autoconfigure: true
