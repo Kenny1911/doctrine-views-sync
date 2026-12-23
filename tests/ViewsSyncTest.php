@@ -49,8 +49,8 @@ final class ViewsSyncTest
 
         $usersTable = $dbManager->schema->createTable('users');
         $usersTable->addColumn('id', 'guid')->setNotnull(true);
-        $usersTable->addColumn('username', 'string')->setNotnull(true);
-        $usersTable->addColumn('password', 'string')->setNotnull(true);
+        $usersTable->addColumn('username', 'string', ['length' => 255])->setNotnull(true);
+        $usersTable->addColumn('password', 'string', ['length' => 255])->setNotnull(true);
         $usersTable->addColumn('enabled', 'boolean')->setNotnull(true);
         $usersTable->setPrimaryKey(['id']);
 
@@ -184,13 +184,13 @@ final class ViewsSyncTest
         Assert::same($this->getViewsNames(), []);
 
         $sync->create();
-        Assert::same($this->getViewsNames(), ['users_view', 'users_enabled_view']);
+        Assert::same($this->getViewsNames(), ['users_enabled_view', 'users_view']);
 
         $sync->drop();
         Assert::same($this->getViewsNames(), []);
 
         $sync->create();
-        Assert::same($this->getViewsNames(), ['users_view', 'users_enabled_view']);
+        Assert::same($this->getViewsNames(), ['users_enabled_view', 'users_view']);
 
         $sync->drop();
         Assert::same($this->getViewsNames(), []);
@@ -222,7 +222,10 @@ final class ViewsSyncTest
      */
     private function getViewsNames(): array
     {
-        return array_map(fn(View $v) => $this->getViewName($v), $this->getViews());
+        $names = array_map(fn(View $v) => $this->getViewName($v), $this->getViews());
+        sort($names);
+
+        return $names;
     }
 
     private function getViewName(View $view): string

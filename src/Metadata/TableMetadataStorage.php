@@ -23,7 +23,7 @@ final class TableMetadataStorage implements MetadataStorage
     public function configureSchema(Schema $schema): void
     {
         $table = $schema->createTable($this->table);
-        $table->addColumn('view_name', Types::STRING);
+        $table->addColumn('view_name', Types::STRING, ['length' => 255]);
         $table->addColumn('data', Types::TEXT)->setNotnull(true);
         $table->setPrimaryKey(['view_name']);
     }
