@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Kenny1911\DoctrineViewsSync\ViewsProvider;
 
 use Kenny1911\DoctrineViewsSync\Metadata\MetadataStorage;
+use Kenny1911\DoctrineViewsSync\Schema\View;
 use Kenny1911\DoctrineViewsSync\ViewsProvider;
 
 /**
@@ -16,6 +17,9 @@ final class MetadataStorageViewsProvider implements ViewsProvider
         private readonly MetadataStorage $metadataStorage,
     ) {}
 
+    /**
+     * @return list<View>
+     */
     #[\Override]
     public function getViews(): iterable
     {

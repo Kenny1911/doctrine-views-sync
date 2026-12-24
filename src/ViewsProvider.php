@@ -13,7 +13,7 @@ use Kenny1911\DoctrineViewsSync\Schema\View;
 interface ViewsProvider
 {
     /**
-     * @return iterable<View|DoctrineView> Returning Doctrine\DBAL\Schema\View is deprecated.
+     * @return iterable<View|DoctrineView> returning Doctrine\DBAL\Schema\View is deprecated
      */
     public function getViews(): iterable;
 }

@@ -7,7 +7,6 @@ namespace Kenny1911\DoctrineViewsSync;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Exception;
 use Doctrine\DBAL\Platforms\AbstractMySQLPlatform;
-use Doctrine\DBAL\Platforms\AbstractPlatform;
 use Doctrine\DBAL\Platforms\OraclePlatform;
 use Kenny1911\DoctrineViewsSync\Metadata\MetadataStorage;
 use Kenny1911\DoctrineViewsSync\Schema\View;
@@ -23,9 +22,9 @@ use Symfony\Component\Console\Output\OutputInterface;
  */
 final class ViewsSync
 {
-    private readonly ViewsProvider $viewsProvider;
+    private readonly TopologicalSortViewsProvider $viewsProvider;
 
-    private readonly ViewsProvider $reverseViewsProvider;
+    private readonly ReverseViewsProvider $reverseViewsProvider;
 
     /**
      * @noinspection PhpDocMissingThrowsInspection

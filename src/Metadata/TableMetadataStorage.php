@@ -115,7 +115,7 @@ final class TableMetadataStorage implements MetadataStorage
         $sql = $properties["\0Doctrine\\DBAL\\Schema\\View\0sql"] ?? null;
         $dependencies = $properties['dependencies'] ?? [];
 
-        if (!\is_string($name) || !\is_string($sql) || !\is_array($dependencies)) {
+        if (!\is_string($name) || '' === $name || !\is_string($sql) || '' === $sql || !\is_array($dependencies)) {
             throw new \RuntimeException('Can not unserialize legacy view.');
         }
 

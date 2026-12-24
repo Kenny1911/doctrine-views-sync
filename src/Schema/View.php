@@ -29,10 +29,6 @@ final class View
         private readonly string $sql,
         public readonly array $dependencies = [],
     ) {
-        if ('' === $name) {
-            throw new \InvalidArgumentException('View name cannot be empty.');
-        }
-
         if ('`' === $name[0] || '"' === $name[0] || '[' === $name[0]) {
             $this->quoted = true;
             $name = str_replace(['`', '"', '[', ']'], '', $name);

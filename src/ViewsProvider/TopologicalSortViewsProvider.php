@@ -22,10 +22,9 @@ final class TopologicalSortViewsProvider implements ViewsProvider
     ) {}
 
     /**
+     * @return list<View>
      * @throws CircularDependencyException
      * @throws ElementNotFoundException
-     *
-     * @return list<View>
      */
     #[\Override]
     public function getViews(): iterable
@@ -56,16 +55,23 @@ final class TopologicalSortViewsProvider implements ViewsProvider
             return $view;
         }
 
-        trigger_error(
+        @trigger_error(
             \sprintf(
                 'Returning "%s" from "%s" is deprecated. Return "%s" instead.',
                 DoctrineView::class,
                 ViewsProvider::class,
                 View::class,
             ),
-            \E_USER_DEPRECATED,
+            E_USER_DEPRECATED,
         );
 
-        return new View($view->getName(), $view->getSql());
+        $name = $view->getName();
+        $sql = $view->getSql();
+
+        if ('' === $name || '' === $sql) {
+            throw new \InvalidArgumentException('View name and SQL cannot be empty.');
+        }
+
+        return new View($name, $sql);
     }
 }
