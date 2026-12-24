@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Kenny1911\DoctrineViewsSync\Console;
 
-use Doctrine\DBAL\Schema\View;
+use Kenny1911\DoctrineViewsSync\Schema\View;
 use Kenny1911\DoctrineViewsSync\ViewsSync;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Input\InputInterface;
