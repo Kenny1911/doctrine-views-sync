@@ -159,7 +159,7 @@ Tests will run with in-memory sqlite db by default.
 
 If you want to run tests with other dbms, set environment variable `DATABASE_URL`.
 
-File `docker-compose.yml` contains prepared settings for different dbms. You must run database servers before run tests
+File `ci/docker-compose.yml` contains prepared settings for different dbms. You must run database servers before run tests
 and down after tests was passed.
 
 Running tests example:

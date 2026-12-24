@@ -6,6 +6,7 @@ WORKING_DIR="$(dirname "$(dirname "$(realpath "$0")")")"
 cd "${WORKING_DIR}" || exit $?
 
 DOCKER_COMPOSE="${DOCKER_COMPOSE:-docker compose}"
+COMPOSE_FILE="${WORKING_DIR}/ci/docker-compose.yml"
 POSTGRES_VERSIONS=(15 16 17 18 19)
 MYSQL_TARGETS=(
   "8.4:${MYSQL_84_PORT:-33084}"
@@ -14,7 +15,7 @@ MYSQL_TARGETS=(
 )
 
 cleanup() {
-  ${DOCKER_COMPOSE} down
+  ${DOCKER_COMPOSE} --project-directory "${WORKING_DIR}" -f "${COMPOSE_FILE}" down
 }
 trap cleanup EXIT
 
@@ -28,7 +29,7 @@ fi
 
 # Run PostgreSQL versions
 echo 'Starting PostgreSQL containers'
-if ! ${DOCKER_COMPOSE} up -d --wait --wait-timeout 120; then
+if ! ${DOCKER_COMPOSE} --project-directory "${WORKING_DIR}" -f "${COMPOSE_FILE}" up -d --wait --wait-timeout 120; then
   exit 1
 fi
 
