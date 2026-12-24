@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Kenny1911\DoctrineViewsSync\ViewsProvider;
 
-use Doctrine\DBAL\Schema\View;
-use Kenny1911\DoctrineViewsSync\Schema\View as DepsView;
+use Doctrine\DBAL\Schema\View as DoctrineView;
+use Kenny1911\DoctrineViewsSync\Schema\View;
 use Kenny1911\DoctrineViewsSync\ViewsProvider;
 use MJS\TopSort\CircularDependencyException;
 use MJS\TopSort\ElementNotFoundException;
@@ -24,17 +24,20 @@ final class TopologicalSortViewsProvider implements ViewsProvider
     /**
      * @throws CircularDependencyException
      * @throws ElementNotFoundException
+     *
+     * @return list<View>
      */
     #[\Override]
     public function getViews(): iterable
     {
         $sorter = new FixedArraySort();
-        /** @var array<string, View> $views */
+        /** @var array<string, View> $viewsMap */
         $viewsMap = [];
 
         foreach ($this->inner->getViews() as $view) {
+            $view = self::normalize($view);
             $viewsMap[$view->getName()] = $view;
-            $sorter->add($view->getName(), $view instanceof DepsView ? $view->dependencies : []);
+            $sorter->add($view->getName(), $view->dependencies);
         }
 
         /** @var list<View> $sortedViews */
@@ -45,5 +48,24 @@ final class TopologicalSortViewsProvider implements ViewsProvider
         }
 
         return $sortedViews;
+    }
+
+    private static function normalize(View|DoctrineView $view): View
+    {
+        if ($view instanceof View) {
+            return $view;
+        }
+
+        trigger_error(
+            \sprintf(
+                'Returning "%s" from "%s" is deprecated. Return "%s" instead.',
+                DoctrineView::class,
+                ViewsProvider::class,
+                View::class,
+            ),
+            \E_USER_DEPRECATED,
+        );
+
+        return new View($view->getName(), $view->getSql());
     }
 }

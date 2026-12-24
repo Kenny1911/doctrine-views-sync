@@ -39,8 +39,8 @@ final class TopologicalSortViewsProviderTest
     #[DataSet(
         [
             'views' => [
-                new DoctrineView('foo', 'SELECT 1'),
-                new DoctrineView('bar', 'SELECT 1'),
+                new View('foo', 'SELECT 1'),
+                new View('bar', 'SELECT 1'),
             ],
             'expectedViewsNames' => ['foo', 'bar'],
         ],
@@ -50,7 +50,7 @@ final class TopologicalSortViewsProviderTest
         [
             'views' => [
                 new View('foo', 'SELECT 1', ['bar']),
-                new DoctrineView('bar', 'SELECT 1'),
+                new View('bar', 'SELECT 1'),
             ],
             'expectedViewsNames' => ['bar', 'foo'],
         ],
@@ -78,6 +78,41 @@ final class TopologicalSortViewsProviderTest
         }
 
         Assert::same($actualViewsNames, $expectedViewsNames);
+    }
+
+    public function normalizesDeprecatedDoctrineViewWithWarning(): void
+    {
+        /** @var list<array{severity: int, message: string}> $errors */
+        $errors = [];
+        set_error_handler(
+            static function (int $severity, string $message) use (&$errors): bool {
+                $errors[] = ['severity' => $severity, 'message' => $message];
+
+                return true;
+            },
+            \E_USER_DEPRECATED,
+        );
+
+        try {
+            $provider = new TopologicalSortViewsProvider(
+                new CallableViewsProvider(static fn() => [
+                    new DoctrineView('foo', 'SELECT 1'),
+                ]),
+            );
+
+            $views = iterator_to_array($provider->getViews(), false);
+        } finally {
+            restore_error_handler();
+        }
+
+        Assert::count($errors, 1);
+        Assert::same($errors[0]['severity'], \E_USER_DEPRECATED);
+        Assert::true(str_contains($errors[0]['message'], View::class));
+        Assert::count($views, 1);
+        Assert::true($views[0] instanceof View);
+        Assert::same($views[0]->getName(), 'foo');
+        Assert::same($views[0]->getSql(), 'SELECT 1');
+        Assert::same($views[0]->dependencies, []);
     }
 
     public function throwsOnMissingDependency(): never
