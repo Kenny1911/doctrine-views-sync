@@ -1,56 +1,77 @@
 #!/usr/bin/env bash
 
-set -u
+set -euo pipefail
 
 WORKING_DIR="$(dirname "$(dirname "$(realpath "$0")")")"
-cd "${WORKING_DIR}" || exit $?
+cd "${WORKING_DIR}"
 
 DOCKER_COMPOSE="${DOCKER_COMPOSE:-docker compose}"
 COMPOSE_FILE="${WORKING_DIR}/ci/docker-compose.yml"
-POSTGRES_VERSIONS=(15 16 17 18 19)
-MYSQL_TARGETS=(
-  "8.4:${MYSQL_84_PORT:-33084}"
-  "9.7:${MYSQL_97_PORT:-33097}"
-  "26.10:${MYSQL_2610_PORT:-33026}"
-)
+
+compose() {
+  ${DOCKER_COMPOSE} --project-directory "${WORKING_DIR}" -f "${COMPOSE_FILE}" "$@"
+}
+
+get_port() {
+  local service="$1"
+  local private_port="$2"
+  local published
+
+  published="$(compose port "${service}" "${private_port}")"
+  echo "${published##*:}"
+}
 
 cleanup() {
-  ${DOCKER_COMPOSE} --project-directory "${WORKING_DIR}" -f "${COMPOSE_FILE}" down
+  compose down
 }
 trap cleanup EXIT
 
-EXIT_CODE=0
+print_header() {
+  echo
+  echo '------------------------------------------------'
+  echo "$1"
+  echo '------------------------------------------------'
+  echo
+}
 
 # Run SQLite
-echo 'Run tests for SQLite'
-if ! composer run test; then
-  EXIT_CODE=1
-fi
+print_header 'Run tests for SQLite'
+composer run test
+
+# Up databases
+print_header 'Up databases'
+compose up -d --wait --wait-timeout 120
 
 # Run PostgreSQL versions
-echo 'Starting PostgreSQL containers'
-if ! ${DOCKER_COMPOSE} --project-directory "${WORKING_DIR}" -f "${COMPOSE_FILE}" up -d --wait --wait-timeout 120; then
-  exit 1
-fi
+test_postgres() {
+  local service="$1"
+  local ver="$2"
+  local port
 
-for version in "${POSTGRES_VERSIONS[@]}"; do
-  port_var="POSTGRES_${version}_PORT"
-  port="${!port_var:-543${version}}"
+  port="$(get_port "${service}" 5432)"
 
-  echo "Run tests for Postgres ${version} (port ${port})"
-  if ! DATABASE_URL="pdo-pgsql://postgres:123@127.0.0.1:${port}/views-sync" composer run test; then
-    EXIT_CODE=1
-  fi
-done
+  print_header "Run tests for PostgreSQL ${ver} (port: ${port})"
+  DATABASE_URL="pdo-pgsql://postgres:123@127.0.0.1:${port}/views-sync" composer run test
+}
+
+test_postgres postgres15 '15'
+test_postgres postgres16 '16'
+test_postgres postgres17 '17'
+test_postgres postgres18 '18'
+test_postgres postgres19 '19'
 
 # Run MySQL versions
-for target in "${MYSQL_TARGETS[@]}"; do
-  IFS=':' read -r version port <<< "${target}"
+test_mysql() {
+  local service="$1"
+  local ver="$2"
+  local port
 
-  echo "Run tests for MySQL ${version} (port ${port})"
-  if ! DATABASE_URL="pdo-mysql://mysql:123@127.0.0.1:${port}/views-sync" composer run test; then
-    EXIT_CODE=1
-  fi
-done
+  port="$(get_port "${service}" 3306)"
 
-exit "${EXIT_CODE}"
+  print_header "Run tests for MySQL ${ver} (port: ${port})"
+  DATABASE_URL="pdo-mysql://mysql:123@127.0.0.1:${port}/views-sync" composer run test
+}
+
+test_mysql mysql84 '8.4'
+test_mysql mysql97 '9.7'
+test_mysql mysql2610 '26.10'
