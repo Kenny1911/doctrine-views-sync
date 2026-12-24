@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 
-WORKING_DIR="$(dirname $(dirname $(realpath $0)))"
-cd "${WORKING_DIR}"
+WORKING_DIR="$(dirname "$(dirname "$(realpath "$0")")")"
+cd "${WORKING_DIR}" || exit $?
 
 for doctrine_dbal_ver in '^3.0' '^4.0 <4.3'; do
   for doctrine_persistence in '^3.1' '^4.0'; do
