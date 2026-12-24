@@ -14,6 +14,7 @@ use Testo\Assert;
 use Testo\Data\DataSet;
 use Testo\Expect;
 use Testo\Test;
+use function Kenny1911\DoctrineViewsSync\iterator_to_array;
 
 /**
  * @internal
@@ -90,7 +91,7 @@ final class TopologicalSortViewsProviderTest
 
                 return true;
             },
-            \E_USER_DEPRECATED,
+            E_USER_DEPRECATED,
         );
 
         try {
@@ -106,10 +107,9 @@ final class TopologicalSortViewsProviderTest
         }
 
         Assert::count($errors, 1);
-        Assert::same($errors[0]['severity'], \E_USER_DEPRECATED);
+        Assert::same($errors[0]['severity'], E_USER_DEPRECATED);
         Assert::true(str_contains($errors[0]['message'], View::class));
         Assert::count($views, 1);
-        Assert::true($views[0] instanceof View);
         Assert::same($views[0]->getName(), 'foo');
         Assert::same($views[0]->getSql(), 'SELECT 1');
         Assert::same($views[0]->dependencies, []);

@@ -133,7 +133,7 @@ services:
 Пример имплементации `ViewsProvider`:
 
 ```php
-use Doctrine\DBAL\Schema\View;
+use Kenny1911\DoctrineViewsSync\Schema\View;
 
 final readonly class UsersViewsProvider implements \Kenny1911\DoctrineViewsSync\ViewsProvider
 {
@@ -146,6 +146,8 @@ final readonly class UsersViewsProvider implements \Kenny1911\DoctrineViewsSync\
     }
 }
 ```
+
+Возврат `Doctrine\DBAL\Schema\View` из views provider устарел, но пока поддерживается для обратной совместимости.
 
 ```yaml
 services:

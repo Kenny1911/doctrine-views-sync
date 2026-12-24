@@ -6,10 +6,10 @@ namespace Kenny1911\DoctrineViewsSync\Tests;
 
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Exception;
-use Doctrine\DBAL\Schema\View;
+use Doctrine\DBAL\Schema\View as DoctrineView;
 use Kenny1911\DoctrineViewsSync\Metadata\MetadataStorage;
 use Kenny1911\DoctrineViewsSync\Metadata\TableMetadataStorage;
-use Kenny1911\DoctrineViewsSync\Schema\View as DependView;
+use Kenny1911\DoctrineViewsSync\Schema\View;
 use Kenny1911\DoctrineViewsSync\ViewsProvider;
 use Kenny1911\DoctrineViewsSync\ViewsProvider\CallableViewsProvider;
 use Kenny1911\DoctrineViewsSync\ViewsProvider\DuplicateView;
@@ -173,7 +173,7 @@ final class ViewsSyncTest
         $sync = $this->createSync(
             viewsProvider: new CallableViewsProvider(static function () {
                 // View users_enabled_view depends on other view users_view, but it is earlier in the list
-                yield new DependView('users_enabled_view', 'SELECT id, username FROM users_view WHERE enabled = true', ['users_view']);
+                yield new View('users_enabled_view', 'SELECT id, username FROM users_view WHERE enabled = true', ['users_view']);
                 yield new View('users_view', 'SELECT id, username, enabled FROM users');
             }),
         );
@@ -194,6 +194,83 @@ final class ViewsSyncTest
 
         $sync->drop();
         Assert::same($this->getViewsNames(), []);
+    }
+
+    /**
+     * @throws Exception
+     */
+    public function supportsDeprecatedDoctrineView(): void
+    {
+        /** @var list<array{severity: int, message: string}> $errors */
+        $errors = [];
+        set_error_handler(
+            static function (int $severity, string $message) use (&$errors): bool {
+                $errors[] = ['severity' => $severity, 'message' => $message];
+
+                return true;
+            },
+            E_USER_DEPRECATED,
+        );
+
+        try {
+            $sync = $this->createSync(
+                viewsProvider: new CallableViewsProvider(static fn() => [
+                    new DoctrineView('users_enabled', 'SELECT id, username FROM users WHERE enabled = true'),
+                ]),
+            );
+
+            $sync->create();
+        } finally {
+            restore_error_handler();
+        }
+
+        Assert::count($errors, 1);
+        Assert::same($errors[0]['severity'], E_USER_DEPRECATED);
+        Assert::true(str_contains($errors[0]['message'], View::class));
+        Assert::same($this->getViewsNames(), ['users_enabled']);
+
+        $sync->drop();
+        Assert::same($this->getViewsNames(), []);
+    }
+
+    public function readsLegacyDoctrineViewFromMetadata(): void
+    {
+        $legacyView = new DoctrineView('users_enabled', 'SELECT id, username FROM users WHERE enabled = true');
+
+        $this->connection->executeStatement(
+            'INSERT INTO doctrine_views_sync_metadata (view_name, data) VALUES (:name, :data)',
+            [
+                'name' => $legacyView->getName(),
+                'data' => base64_encode(serialize($legacyView)),
+            ],
+        );
+
+        $views = $this->metadataStorage->loadViews();
+
+        Assert::count($views, 1);
+        Assert::same($views[0]->getName(), 'users_enabled');
+        Assert::same($views[0]->getSql(), 'SELECT id, username FROM users WHERE enabled = true');
+        Assert::same($views[0]->dependencies, []);
+    }
+
+    public function readsLegacyCustomViewFromMetadata(): void
+    {
+        $legacyData = 'TzozOToiS2VubnkxOTExXERvY3RyaW5lVmlld3NTeW5jXFNjaGVtYVxWaWV3Ijo1OntzOjg6IgAqAF9uYW1lIjtzOjM6ImZvbyI7czoxMzoiACoAX25hbWVzcGFjZSI7TjtzOjEwOiIAKgBfcXVvdGVkIjtiOjA7czozMDoiAERvY3RyaW5lXERCQUxcU2NoZW1hXFZpZXcAc3FsIjtzOjg6IlNFTEVDVCAxIjtzOjEyOiJkZXBlbmRlbmNpZXMiO2E6MTp7aTowO3M6MzoiYmFyIjt9fQ==';
+
+        $this->connection->executeStatement(
+            'INSERT INTO doctrine_views_sync_metadata (view_name, data) VALUES (:name, :data)',
+            [
+                'name' => 'foo',
+                'data' => $legacyData,
+            ],
+        );
+
+        $views = $this->metadataStorage->loadViews();
+
+        Assert::count($views, 1);
+        Assert::same($views[0]->getName(), 'foo');
+        Assert::same($views[0]->getSql(), 'SELECT 1');
+        Assert::same($views[0]->dependencies, ['bar']);
     }
 
     private function createSync(ViewsProvider $viewsProvider): ViewsSync
@@ -230,6 +307,6 @@ final class ViewsSyncTest
 
     private function getViewName(View $view): string
     {
-        return $view->getShortestName($view->getNamespaceName());
+        return $view->getName();
     }
 }
