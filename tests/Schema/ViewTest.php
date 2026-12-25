@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Kenny1911\DoctrineViewsSync\Tests\Schema;
 
+use Doctrine\DBAL\Platforms\AbstractPlatform;
 use Doctrine\DBAL\Platforms\MySQLPlatform;
-use Doctrine\DBAL\Platforms\SQLitePlatform;
 use Kenny1911\DoctrineViewsSync\Schema\View;
 use Testo\Assert;
 use Testo\Test;
@@ -51,7 +51,20 @@ final class ViewTest
         $view = new View('`bar`', 'SELECT 1');
 
         $mysqlPlatform = new MySQLPlatform();
-        $sqlitePlatform = new SQLitePlatform();
+
+        /*
+         * Backward compatibility with DBAL 3.0
+         * In dbal 3.0 SQLitePlatform class was named SqlitePlatform
+         */
+        if (file_exists(__DIR__ . '/../../vendor/doctrine/dbal/Platforms/SqlitePlatform.php')) {
+            $sqlitePlatformClass = 'Doctrine\DBAL\Platforms\SqlitePlatform';
+
+        } else {
+            $sqlitePlatformClass = 'Doctrine\DBAL\Platforms\SQLitePlatform';
+        }
+        /** @psalm-suppress InvalidStringClass */
+        $sqlitePlatform = new ($sqlitePlatformClass)();
+        Assert::instanceOf($sqlitePlatform, AbstractPlatform::class);
 
         Assert::same($view->getName(), 'bar');
         Assert::same($view->getQuotedName($mysqlPlatform), '`bar`');

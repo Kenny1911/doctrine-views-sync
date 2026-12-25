@@ -35,5 +35,33 @@
     <issueHandlers>
         <!-- Downgraded to info, because Hydrator working with not specified (mixed) values -->
         <MixedAssignment errorLevel="info"/>
+
+        <!-- Backward compatibility with doctrine/dbal 3.0 -->
+        <DeprecatedClass>
+            <errorLevel type="info">
+                <referencedClass name="Doctrine\DBAL\Platforms\Keywords\KeywordList" />
+            </errorLevel>
+        </DeprecatedClass>
+
+        <DeprecatedMethod>
+            <errorLevel type="info">
+                <referencedMethod name="Doctrine\DBAL\Schema\Schema::createTable" />
+                <referencedMethod name="Doctrine\DBAL\Schema\Table::addColumn" />
+                <referencedMethod name="Doctrine\DBAL\Schema\Column::setNotnull" />
+                <referencedMethod name="Doctrine\DBAL\Schema\Table::setPrimaryKey" />
+                <referencedMethod name="Doctrine\DBAL\Platforms\AbstractPlatform::getReservedKeywordsList" />
+                <referencedMethod name="Doctrine\DBAL\Platforms\AbstractPlatform::quoteIdentifier" />
+                <referencedMethod name="Doctrine\DBAL\Schema\AbstractAsset::getName" />
+                <referencedMethod name="Doctrine\DBAL\Schema\AbstractSchemaManager::listDatabases" />
+            </errorLevel>
+        </DeprecatedMethod>
+
+        <InternalMethod>
+            <errorLevel type="info">
+                <referencedMethod name="Doctrine\DBAL\Schema\View::__construct" />
+                <referencedMethod name="Doctrine\DBAL\Schema\Schema::__construct" />
+                <referencedMethod name="Doctrine\DBAL\Schema\AbstractAsset::getName" />
+            </errorLevel>
+        </InternalMethod>
     </issueHandlers>
 </psalm>
