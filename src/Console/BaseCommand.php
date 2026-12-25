@@ -4,8 +4,7 @@ declare(strict_types=1);
 
 namespace Kenny1911\DoctrineViewsSync\Console;
 
-use Doctrine\DBAL\Schema\View;
-use Kenny1911\DoctrineViewsSync\Schema\View as SchemaView;
+use Kenny1911\DoctrineViewsSync\Schema\View;
 use Kenny1911\DoctrineViewsSync\ViewsSync;
 use Kenny1911\DoctrineViewsSync\ViewsSyncFactory;
 use Symfony\Component\Console\Command\Command;
@@ -58,7 +57,7 @@ abstract class BaseCommand extends Command
      */
     protected static function dependencies(View $view): array
     {
-        return $view instanceof SchemaView ? $view->dependencies : [];
+        return $view->dependencies;
     }
 
     /**

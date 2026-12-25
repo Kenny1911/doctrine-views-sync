@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Kenny1911\DoctrineViewsSync\ViewsProvider;
 
+use Kenny1911\DoctrineViewsSync\Schema\View;
 use Kenny1911\DoctrineViewsSync\ViewsProvider;
 use function Kenny1911\DoctrineViewsSync\iterator_to_array;
 
@@ -14,9 +15,12 @@ use function Kenny1911\DoctrineViewsSync\iterator_to_array;
 final class ReverseViewsProvider implements ViewsProvider
 {
     public function __construct(
-        private readonly ViewsProvider $inner,
+        private readonly TopologicalSortViewsProvider $inner,
     ) {}
 
+    /**
+     * @return list<View>
+     */
     #[\Override]
     public function getViews(): iterable
     {

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Kenny1911\DoctrineViewsSync\Metadata;
 
-use Doctrine\DBAL\Schema\View;
+use Kenny1911\DoctrineViewsSync\Schema\View;
 
 /**
  * @api

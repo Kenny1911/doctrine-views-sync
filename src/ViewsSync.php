@@ -7,11 +7,9 @@ namespace Kenny1911\DoctrineViewsSync;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Exception;
 use Doctrine\DBAL\Platforms\AbstractMySQLPlatform;
-use Doctrine\DBAL\Platforms\AbstractPlatform;
 use Doctrine\DBAL\Platforms\OraclePlatform;
-use Doctrine\DBAL\Schema\AbstractSchemaManager;
-use Doctrine\DBAL\Schema\View;
 use Kenny1911\DoctrineViewsSync\Metadata\MetadataStorage;
+use Kenny1911\DoctrineViewsSync\Schema\View;
 use Kenny1911\DoctrineViewsSync\ViewsProvider\MetadataStorageViewsProvider;
 use Kenny1911\DoctrineViewsSync\ViewsProvider\ReverseViewsProvider;
 use Kenny1911\DoctrineViewsSync\ViewsProvider\TopologicalSortViewsProvider;
@@ -24,12 +22,9 @@ use Symfony\Component\Console\Output\OutputInterface;
  */
 final class ViewsSync
 {
-    /** @var AbstractSchemaManager<AbstractPlatform> */
-    private readonly AbstractSchemaManager $schemaManager;
+    private readonly TopologicalSortViewsProvider $viewsProvider;
 
-    private readonly ViewsProvider $viewsProvider;
-
-    private readonly ViewsProvider $reverseViewsProvider;
+    private readonly ReverseViewsProvider $reverseViewsProvider;
 
     /**
      * @noinspection PhpDocMissingThrowsInspection
@@ -40,8 +35,6 @@ final class ViewsSync
         private readonly MetadataStorage $metadataStorage,
         private readonly OutputInterface $output = new NullOutput(),
     ) {
-        /** @noinspection PhpUnhandledExceptionInspection */
-        $this->schemaManager = $this->connection->createSchemaManager();
         $this->viewsProvider = new TopologicalSortViewsProvider(
             new UniqueViewsProvider($viewsProvider),
         );
@@ -90,8 +83,12 @@ final class ViewsSync
             return;
         }
 
+        $platform = $this->connection->getDatabasePlatform();
+
         foreach ($views as $view) {
-            $this->schemaManager->dropView($view->getQuotedName($this->connection->getDatabasePlatform()));
+            $this->connection->executeStatement(
+                $platform->getDropViewSQL($view->getQuotedName($platform)),
+            );
             $this->output->writeln(\sprintf('Drop view "%s".', $view->getName()));
         }
 
@@ -103,10 +100,14 @@ final class ViewsSync
      */
     private function doCreate(): void
     {
+        /** @var list<View> $views */
         $views = iterator_to_array($this->viewsProvider->getViews(), false);
+        $platform = $this->connection->getDatabasePlatform();
 
         foreach ($views as $view) {
-            $this->schemaManager->createView($view);
+            $this->connection->executeStatement(
+                $platform->getCreateViewSQL($view->getQuotedName($platform), $view->getSql()),
+            );
             $this->output->writeln(\sprintf('Create view "%s".', $view->getName()));
         }
 

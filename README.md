@@ -130,7 +130,7 @@ Services implementing the `Kenny1911\DoctrineViewsSync\ViewsProvider` interface 
 Example `ViewsProvider` implementation:
 
 ```php
-use Doctrine\DBAL\Schema\View;
+use Kenny1911\DoctrineViewsSync\Schema\View;
 
 final readonly class UsersViewsProvider implements \Kenny1911\DoctrineViewsSync\ViewsProvider
 {
@@ -143,6 +143,8 @@ final readonly class UsersViewsProvider implements \Kenny1911\DoctrineViewsSync\
     }
 }
 ```
+
+Returning `Doctrine\DBAL\Schema\View` from a views provider is deprecated but still supported for backward compatibility.
 
 ```yaml
 services:
