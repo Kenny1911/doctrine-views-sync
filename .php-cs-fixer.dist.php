@@ -28,6 +28,7 @@ $config = (new Config())
     'Kenny1911/class_visibility' => [
         'defaultVisibility' => 'api',
     ],
+    'declare_strict_types' => true,
 ]);
 
 return $config;
